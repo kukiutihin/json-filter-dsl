@@ -1,0 +1,49 @@
+cabal-version:   3.0
+name:            rule-dsl
+version:         0.1.0.0
+license:
+maintainer:      kukiutihin@gmail.com
+build-type:      Simple
+extra-doc-files: CHANGELOG.md
+
+common shared-properties
+  ghc-options:
+    -Wall -Werror -Wcompat -Wincomplete-record-updates
+    -Wincomplete-uni-patterns -Wredundant-constraints
+
+  default-language: Haskell2010
+
+library
+  import:          shared-properties
+  hs-source-dirs:  src
+  exposed-modules:
+    Ast
+    Parser
+
+  build-depends:
+    , base        ^>=4.20.2.0
+    , megaparsec
+    , text
+
+executable rule-dsl
+  import:         shared-properties
+  hs-source-dirs: app
+  main-is:        Main.hs
+  build-depends:
+    , base      ^>=4.20.2.0
+    , rule-dsl
+    , text
+
+test-suite rule-dsl-test
+  import:         shared-properties
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: tests
+  main-is:        Spec.hs
+  other-modules:  ParserSpec
+  build-depends:
+    , base              ^>=4.20.2.0
+    , hspec             >=2.10
+    , hspec-megaparsec
+    , megaparsec
+    , rule-dsl
+    , text

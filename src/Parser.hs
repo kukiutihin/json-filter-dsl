@@ -11,7 +11,7 @@ import Data.Int (Int8)
 import Data.Maybe (fromMaybe)
 import Data.Text (Text, pack)
 import Data.Void (Void)
-import Text.Megaparsec (MonadParsec (eof, label, try), Parsec, choice, many, manyTill, sepBy, sepBy1, (<?>), (<|>))
+import Text.Megaparsec (MonadParsec (eof, label, lookAhead, try), Parsec, choice, many, manyTill, sepBy, sepBy1, (<?>), (<|>))
 import Text.Megaparsec.Char (alphaNumChar, char, lowerChar, space, space1, string, upperChar)
 import qualified Text.Megaparsec.Char.Lexer as L
 
@@ -163,6 +163,7 @@ expr = exprBp 0
 infxPower :: BinOp -> (Int8, Int8)
 infxPower = \case
   Or -> (1, 2)
+  Concat -> (1, 2)
   And -> (3, 4)
   Eq -> (5, 6)
   NEq -> (5, 6)
@@ -173,13 +174,12 @@ infxPower = \case
   Add -> (9, 10)
   Sub -> (9, 10)
   Rem -> (9, 10)
-  Div -> (9, 10)
-  Mult -> (9, 10)
-  Concat -> (9, 10)
+  Div -> (11, 12)
+  Mult -> (11, 12)
 
 prefxPower :: UnOp -> ((), Int8)
 prefxPower = \case
-  Negate -> ((), 12)
+  Negate -> ((), 14)
 
 binOp :: Parser BinOp
 binOp =
@@ -188,8 +188,8 @@ binOp =
       [ And <$ string "&&"
       , Or <$ string "||"
       , Eq <$ string "=="
-      , Lt <$ (try $ string "<=")
-      , Le <$ string "<"
+      , Le <$ (try $ string "<=")
+      , Lt <$ string "<"
       , Ge <$ (try $ string ">=")
       , Gt <$ string ">"
       , Concat <$ (try $ string "++")
@@ -219,7 +219,7 @@ exprBp minBp = do
   go lhs
  where
   go lhs = do
-    op' <- optional binOp
+    op' <- optional $ lookAhead binOp
     case op' of
       Nothing -> return lhs
       Just op -> do
@@ -227,5 +227,6 @@ exprBp minBp = do
         if lBp < minBp
           then return lhs
           else do
+            _ <- binOp
             rhs <- exprBp rBp
             go $ BinOp op lhs rhs

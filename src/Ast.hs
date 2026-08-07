@@ -6,12 +6,12 @@ type File = [Decl]
 data Decl
   = DeclBinding Out Binding
   | DeclType TypeDeclaration
-  deriving (Show)
+  deriving (Show, Eq)
 
 type Out = Bool
 
 data Binding = Binding Identifier Params Expr
-  deriving (Show)
+  deriving (Show, Eq)
 
 type Identifier = Text
 type Params = [Identifier]
@@ -26,12 +26,12 @@ data Expr
   | Ident Identifier
   | Literal Literal
   | ParenExpr Expr
-  deriving (Show)
+  deriving (Show, Eq)
 
 data Label
   = IdentLabel Identifier
   | StrLitLabel StrLit
-  deriving (Show)
+  deriving (Show, Eq)
 
 type Args = [Expr]
 type Types = [Type]
@@ -52,10 +52,10 @@ data BinOp
   | Sub -- (-)
   | Mult -- (*)
   | Concat -- (++)
-  deriving (Show)
+  deriving (Show, Eq)
 
 data UnOp = Negate
-  deriving (Show)
+  deriving (Show, Eq)
 
 data Literal
   = FloatL Float
@@ -63,20 +63,20 @@ data Literal
   | StrL StrLit
   | TrueL
   | FalseL
-  deriving (Show)
+  deriving (Show, Eq)
 
 data TypeDeclaration
   = RecordType Identifier RecordT -- type Id = {field: Type}
   | EnumType Identifier EnumT -- type Id = Ctor Type
-  deriving (Show)
+  deriving (Show, Eq)
 
 data RecordT = RecordT Fields
-  deriving (Show)
+  deriving (Show, Eq)
 
 type Fields = [Field]
 
 data Field = Field Identifier Type
-  deriving (Show)
+  deriving (Show, Eq)
 
 data Primitive
   = IntT
@@ -84,17 +84,17 @@ data Primitive
   | StrT
   | ArrayT Type
   | BoolT
-  deriving (Show)
+  deriving (Show, Eq)
 
 data EnumT = EnumT Ctors
-  deriving (Show)
+  deriving (Show, Eq)
 
 type Ctors = [Ctor]
 
 data Ctor = Ctor Identifier (Maybe StrLit)
-  deriving (Show)
+  deriving (Show, Eq)
 
 data Type
   = Prim Primitive
   | UserDefined Identifier
-  deriving (Show)
+  deriving (Show, Eq)

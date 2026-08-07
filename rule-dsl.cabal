@@ -12,6 +12,8 @@ common shared-properties
     -Wincomplete-uni-patterns -Wredundant-constraints
 
   default-language: Haskell2010
+  default-extensions: 
+    OverloadedStrings
 
 library
   import:          shared-properties
